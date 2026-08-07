@@ -1,0 +1,21 @@
+#!/bin/sh
+# Init script for NFC Spool Reader autostart
+# Place in /oem/overlay/upper/etc/init.d/S99_nfc
+SCRIPT=/home/lava/printer_data/config/extended/nfc_spool_reader.py
+LOG=/home/lava/printer_data/logs/nfc_spool_reader.log
+PIDFILE=/var/run/nfc_spool_reader.pid
+
+case "$1" in
+  start)
+    start-stop-daemon -S -b -m -p $PIDFILE -c lava \
+      --exec /usr/bin/python3 -- $SCRIPT >> $LOG 2>&1
+    ;;
+  stop)
+    start-stop-daemon -K -p $PIDFILE
+    ;;
+  restart)
+    $0 stop
+    sleep 1
+    $0 start
+    ;;
+esac
